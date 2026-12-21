@@ -139,6 +139,14 @@ __weak void write_gpio_outputs (uint32_t out)
   outputs = out;
 }
 
+__weak void modbus_get_io (uint16_t start_addr, uint16_t qty_io,
+                           struct st_modbus_io_buf *ptr_app_msg)
+{
+  ptr_app_msg->status = 0;
+  ptr_app_msg->byte_cnt = 1;
+  ptr_app_msg->data[0] = 0x55;
+}
+
 /**
  *******************************************************************************
  * @brief      func 0x01, read coils, outputs
@@ -151,13 +159,17 @@ uint8_t read_coils_0x01 (void)
 {
   struct st_modbus_0x01_to_04_req *ptr_req;
   struct st_modbus_io_status_resp *ptr_resp;
+  struct st_modbus_io_buf *ptr_app_msg;
   uint16_t start_addr;
-  uint32_t outputs;
+//  uint32_t outputs;
   uint16_t qty_coils;
 
-  uint32_t resp_mask = 1;
-  uint16_t resp_byte_count;
+//  uint32_t resp_mask = 1;
+//  uint16_t resp_byte_count;
   uint16_t i;
+
+  uint8_t buf[10];
+  ptr_app_msg = (struct st_modbus_io_buf*) buf;
 
   ptr_req = (struct st_modbus_0x01_to_04_req*) modbus_rx_buf;
   ptr_resp = (struct st_modbus_io_status_resp*) modbus_tx_buf;
@@ -165,28 +177,30 @@ uint8_t read_coils_0x01 (void)
   ptr_resp->slave_add = st_modbus_data.slave_add;
   ptr_resp->function_code = ptr_req->function_code;
 
-  qty_coils = word_endianer (ptr_req->quantity);
   start_addr = word_endianer (ptr_req->start_address);
+  qty_coils = word_endianer (ptr_req->quantity);
+
   if (qty_coils < 1 || qty_coils > 0x07D0)
   {
     return OUT_OF_MB_LIMIT;
   }
-  if (start_addr + qty_coils > MODBUS_COILS_QTY)
+  modbus_get_io (start_addr, qty_coils, ptr_app_msg);
+  if ((ptr_app_msg->status != EXCEPTION_NONE) || (ptr_app_msg->byte_cnt == 0))
   {
     return OUT_OF_DATA_REGION;
   }
-  outputs = read_gpio_outputs ();
-  outputs >>= start_addr;
-  resp_mask <<= qty_coils;
-  resp_mask -= 1;
+//  outputs = read_gpio_outputs ();
+//  outputs >>= start_addr;
+//  resp_mask <<= qty_coils;
+//  resp_mask -= 1;
+//
+//  outputs &= resp_mask;
+//  resp_byte_count = (qty_coils + 7) / 8;
 
-  outputs &= resp_mask;
-  resp_byte_count = (qty_coils + 7) / 8;
-
-  for (i = 0; i < resp_byte_count; i++)
+  for (i = 0; i < ptr_app_msg->byte_cnt; i++)
   {
-    ptr_resp->data[i] = (uint8_t) (outputs & 0x00FF);
-    outputs >>= 8;
+    ptr_resp->data[i] = (uint8_t) ptr_app_msg->data[i];
+//    outputs >>= 8;
   }
   ptr_resp->byte_count = i;
   crc16 (modbus_tx_buf, 3 + i);
@@ -221,8 +235,9 @@ uint8_t read_discrete_inputs_0x02 (void)
   ptr_resp->slave_add = st_modbus_data.slave_add;
   ptr_resp->function_code = FUNC_READ_DISCRETE_INPUTS;
 
-  qty_inputs = word_endianer (ptr_req->quantity);
   start_addr = word_endianer (ptr_req->start_address);
+  qty_inputs = word_endianer (ptr_req->quantity);
+
   if (qty_inputs < 1 || qty_inputs > 0x07D0)
   {
     return OUT_OF_MB_LIMIT;

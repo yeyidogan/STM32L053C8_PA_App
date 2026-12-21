@@ -116,7 +116,6 @@ struct st_modbus_exc_resp
   uint8_t slave_add;
   uint8_t function_code;
   uint8_t exceptionCode;
-  //uint16_t crc;
 } __attribute__((packed));
 
 struct st_modbus_read_byte_resp
@@ -125,6 +124,13 @@ struct st_modbus_read_byte_resp
   uint8_t function_code;
   uint8_t byte_count;
   uint8_t byte;
+} __attribute__((packed));
+
+struct st_modbus_io_buf
+{
+  uint8_t status;
+  uint8_t byte_cnt;
+  uint8_t data[60];
 } __attribute__((packed));
 
 /* Private define */
@@ -146,7 +152,11 @@ enum
 
 enum
 {
-  EXCEPTION_NONE = 0x00, FUNCTION_UNSUPPORTED, OUT_OF_DATA_REGION, OUT_OF_MB_LIMIT, PROCESS_ERROR
+  EXCEPTION_NONE = 0x00,
+  FUNCTION_UNSUPPORTED,
+  OUT_OF_DATA_REGION,
+  OUT_OF_MB_LIMIT,
+  PROCESS_ERROR
 };
 //MODBUS_EXCEPTION
 /* Private macro */
@@ -155,8 +165,8 @@ enum
 extern struct struct_modbus_data st_modbus_data;
 
 /* Private functions */
-extern void modbus_rtu_app(void);
-extern void crc16(uint8_t *ptr_Data, uint8_t length);
+extern void modbus_rtu_app (void);
+extern void crc16 (uint8_t *ptr_Data, uint8_t length);
 
 #endif
 /* * * END OF FILE * * */

@@ -11,10 +11,6 @@
 /* Private macro */
 /* Private variables */
 
-uint32_t u32_par1 = 0x01234567;
-uint16_t u16_par1 = 0xABCD;
-
-//extern const uint16_t sizeOfHoldingRegister; //defined at the end of this file
 /**
  *******************************************************************************
  * @brief       r+w dummy function used if there is no r+w function
@@ -41,32 +37,32 @@ uint16_t read_adc_val (uint16_t channel)
  *******************************************************************************
  */
 const struct struct_modbus_holding_registers st_holding_reg_array[] = {
-//40001
-    { 0x0000, read_adc_val, write_dummy_func },
-    //40002
-    { 0x0001, read_adc_val, write_dummy_func },
-    //40003
-    { 0x0002, read_adc_val, write_dummy_func },
-    //40004
-    { 0x0003, read_adc_val, write_dummy_func },
-    //40005
-    { 0x0004, read_adc_val, write_dummy_func },
-    //40006
-    { 0x0005, read_adc_val, write_dummy_func },
-    //40006
-    { 0x0006, read_adc_val, write_dummy_func },
-    //40007
-    { 0x0007, read_adc_val, write_dummy_func },
-    //40008
-    { 0x0008, read_adc_val, write_dummy_func },
-    //40009
-    { 0x0009, read_adc_val, write_dummy_func },
-    //40010
-    { 0x000A, read_adc_val, write_dummy_func },
-    //40011
-    { 0x000B, read_adc_val, write_dummy_func, },
-    //40012
-    { 0x000C, read_adc_val, write_dummy_func, }, };
+//44296
+    { 4295, read_adc_val, write_dummy_func },
+    //44297
+    { 4296, read_adc_val, write_dummy_func },
+    //44298
+    { 4297, read_adc_val, write_dummy_func },
+    //44299
+    { 4298, read_adc_val, write_dummy_func },
+    //44300
+    { 4299, read_adc_val, write_dummy_func },
+    //44301
+    { 4300, read_adc_val, write_dummy_func },
+    //44302
+    { 4301, read_adc_val, write_dummy_func },
+    //44303
+    { 4302, read_adc_val, write_dummy_func },
+    //44304
+    { 4303, read_adc_val, write_dummy_func },
+    //44305
+    { 4304, read_adc_val, write_dummy_func },
+    //44306
+    { 4305, read_adc_val, write_dummy_func },
+    //44307
+    { 4306, read_adc_val, write_dummy_func, },
+    //44308
+    { 4307, read_adc_val, write_dummy_func, }, };
 
 const uint16_t size_of_holding_register = sizeof(st_holding_reg_array)
     / sizeof(struct struct_modbus_holding_registers);
